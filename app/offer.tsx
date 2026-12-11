@@ -1,0 +1,16 @@
+import { useState } from 'react';
+import { router } from 'expo-router';
+import { useMutation } from '@tanstack/react-query';
+import { ArrowLeft, Minus, Plus, Send } from 'lucide-react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Card, PrimaryButton } from '@/components/ui';
+import { mockApi } from '@/lib/api/mockApi';
+import { colors, fonts, radii, spacing } from '@/theme/tokens';
+
+export default function CounterOfferScreen() {
+  const [price, setPrice] = useState(30);
+  const offer = useMutation({ mutationFn: () => mockApi.submitOffer('errand-active', price), onSuccess: () => router.replace('/offer-sent') });
+  return <ScrollView style={styles.screen} contentContainerStyle={styles.content}><View style={styles.header}><Pressable onPress={() => router.back()}><ArrowLeft size={22} color={colors.text} /></Pressable><Text style={styles.title}>Make a counter offer</Text><Pressable onPress={() => router.back()}><Text style={styles.close}>×</Text></Pressable></View><Text style={styles.meta}>Pickup prescription from Ernest Chemist</Text><Text style={styles.meta}>Drop-off · 14 Ringway Link, Ringway Estates</Text><Card style={styles.card}><Text style={styles.label}>Requester’s price</Text><Text style={styles.value}>GH₵ 25</Text></Card><Card style={styles.card}><Text style={styles.label}>Your counter price</Text><View style={styles.priceRow}><Text style={styles.price}>GH₵ {price}</Text><View style={styles.stepper}><Pressable onPress={() => setPrice(Math.max(25, price - 5))} style={styles.step}><Minus size={16} color={colors.primary} /></Pressable><Pressable onPress={() => setPrice(price + 5)} style={styles.step}><Plus size={16} color={colors.primary} /></Pressable></View></View><Text style={styles.meta}>Note to requester (optional)</Text><Text style={styles.note}>I can deliver this safely and keep you updated on the way.</Text></Card><PrimaryButton label={offer.isPending ? 'Sending…' : 'Send offer'} onPress={() => offer.mutate()} icon={Send} /></ScrollView>;
+}
+
+const styles = StyleSheet.create({ screen: { flex: 1, backgroundColor: colors.background }, content: { padding: spacing.page, paddingBottom: 36, gap: spacing.lg }, header: { paddingTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, title: { color: colors.text, fontFamily: fonts.bold, fontSize: 17 }, close: { color: colors.secondaryText, fontFamily: fonts.regular, fontSize: 25 }, meta: { color: colors.secondaryText, fontFamily: fonts.regular, fontSize: 12, lineHeight: 18 }, card: { gap: spacing.md }, label: { color: colors.secondaryText, fontFamily: fonts.medium, fontSize: 12 }, value: { color: colors.text, fontFamily: fonts.bold, fontSize: 18 }, priceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, price: { color: colors.primary, fontFamily: fonts.extraBold, fontSize: 27 }, stepper: { flexDirection: 'row', gap: spacing.sm }, step: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' }, note: { padding: 12, borderRadius: radii.input, backgroundColor: colors.background, color: colors.secondaryText, fontFamily: fonts.regular, fontSize: 12, lineHeight: 18 }, });
