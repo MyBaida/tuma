@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { Bell, BriefcaseBusiness, ChevronRight, FileText, HandHelping, MapPin, Package, Pill, ShoppingBag, Sparkles } from 'lucide-react-native';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar, Card, ErrorState, LoadingState, PrimaryButton, SectionTitle, StatusPill } from '@/components/ui';
 import { ModeToggle } from '@/components/ModeToggle';
 import { ErrandCard } from '@/components/ErrandCard';
@@ -20,21 +21,21 @@ const services: { name: ServiceCategory; icon: typeof FileText; color: string }[
 ];
 
 export default function HomeScreen() {
-  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const mode = useUiStore((state) => state.mode);
   const isOnline = useUiStore((state) => state.isOnline);
   const setMode = useUiStore((state) => state.setMode);
   const setOnline = useUiStore((state) => state.setOnline);
   const home = useQuery({ queryKey: ['home', mode], queryFn: () => mockApi.getHomeData(mode) });
 
-  return <View style={styles.screen}><ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-    <View style={styles.topBar}><View style={styles.greeting}><Avatar initials="AM" size={40} /><View style={styles.greetingCopy}><Text style={styles.location}>Osu, Accra</Text><Text style={styles.greetingText} numberOfLines={1}>{width < 360 ? 'Hi, Ama' : 'Good afternoon, Ama'}</Text></View></View><ModeToggle mode={mode} onChange={setMode} /></View>
-    {mode === 'request' ? <RequestHome onPost={() => router.push('/post')} activeErrand={home.data?.activeErrand} isLoading={home.isLoading} isError={home.isError} compact={width < 360} /> : <HelpHome isOnline={isOnline} onOnlineChange={setOnline} errands={home.data?.nearbyErrands ?? []} isLoading={home.isLoading} isError={home.isError} />}
+  return <View style={styles.screen}><ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]} showsVerticalScrollIndicator={false}>
+    <View style={styles.topBar}><View style={styles.greeting}><Avatar initials="AM" size={40} /><View style={styles.greetingCopy}><Text style={styles.location}>Osu, Accra</Text><Text style={styles.greetingText} numberOfLines={1}>Good afternoon, Ama</Text></View></View><ModeToggle mode={mode} onChange={setMode} /></View>
+    {mode === 'request' ? <RequestHome onPost={() => router.push('/post')} activeErrand={home.data?.activeErrand} isLoading={home.isLoading} isError={home.isError} /> : <HelpHome isOnline={isOnline} onOnlineChange={setOnline} errands={home.data?.nearbyErrands ?? []} isLoading={home.isLoading} isError={home.isError} />}
   </ScrollView></View>;
 }
 
-function RequestHome({ onPost, activeErrand, isLoading, isError, compact }: { onPost: () => void; activeErrand?: Awaited<ReturnType<typeof mockApi.getHomeData>>['activeErrand']; isLoading: boolean; isError: boolean; compact: boolean }) {
-  return <View style={styles.stack}><View style={styles.hero}><View style={styles.heroOrbOne} /><View style={styles.heroOrbTwo} /><Text style={styles.heroTitle}>What do you{`\n`}need done?</Text><PrimaryButton label="Post an errand" onPress={onPost} icon={ChevronRight} variant="accent" /></View><SectionTitle>Services</SectionTitle><View style={styles.serviceGrid}>{services.map(({ name, icon: Icon, color }) => <Pressable key={name} onPress={onPost} style={({ pressed }) => [styles.serviceCard, compact && styles.compactServiceCard, pressed && styles.pressed]}><View style={[styles.serviceIcon, { backgroundColor: color }]}><Icon size={20} color={colors.primary} /></View><Text style={styles.serviceLabel}>{name}</Text></Pressable>)}</View><SectionTitle action={<Text style={styles.seeAll}>See all</Text>}>Your active errand</SectionTitle>{isLoading ? <LoadingState /> : isError ? <ErrorState /> : activeErrand ? <Pressable onPress={() => router.push('/track')}><Card style={styles.activeCard}><View style={styles.activeIcon}><Pill size={20} color={colors.error} /></View><View style={styles.activeCopy}><StatusPill label={activeErrand.status === 'in_progress' ? 'In progress' : 'Assigned'} tone="warning" /><Text style={styles.activeTitle}>{activeErrand.title}</Text><Text style={styles.meta}>{activeErrand.helper} {activeErrand.status === 'in_progress' ? 'is on the way' : 'has accepted'}</Text></View><PrimaryButton label="Track" onPress={() => router.push('/track')} variant="soft" icon={MapPin} /></Card></Pressable> : <Card><Text style={styles.meta}>You have no active errands yet.</Text></Card>}</View>;
+function RequestHome({ onPost, activeErrand, isLoading, isError }: { onPost: () => void; activeErrand?: Awaited<ReturnType<typeof mockApi.getHomeData>>['activeErrand']; isLoading: boolean; isError: boolean }) {
+  return <View style={styles.stack}><View style={styles.hero}><View style={styles.heroOrbOne} /><View style={styles.heroOrbTwo} /><Text style={styles.heroTitle}>What do you{`\n`}need done?</Text><PrimaryButton label="Post an errand" onPress={onPost} icon={ChevronRight} variant="accent" /></View><SectionTitle>Services</SectionTitle><View style={styles.serviceGrid}>{services.map(({ name, icon: Icon, color }) => <Pressable key={name} onPress={onPost} style={({ pressed }) => [styles.serviceCard, pressed && styles.pressed]}><View style={[styles.serviceIcon, { backgroundColor: color }]}><Icon size={20} color={colors.primary} /></View><Text style={styles.serviceLabel}>{name}</Text></Pressable>)}</View><SectionTitle action={<Text style={styles.seeAll}>See all</Text>}>Your active errand</SectionTitle>{isLoading ? <LoadingState /> : isError ? <ErrorState /> : activeErrand ? <Pressable onPress={() => router.push('/track')}><Card style={styles.activeCard}><View style={styles.activeIcon}><Pill size={20} color={colors.error} /></View><View style={styles.activeCopy}><StatusPill label={activeErrand.status === 'in_progress' ? 'In progress' : 'Assigned'} tone="warning" /><Text style={styles.activeTitle}>{activeErrand.title}</Text><Text style={styles.meta}>{activeErrand.helper} {activeErrand.status === 'in_progress' ? 'is on the way' : 'has accepted'}</Text></View><PrimaryButton label="Track" onPress={() => router.push('/track')} variant="soft" icon={MapPin} /></Card></Pressable> : <Card><Text style={styles.meta}>You have no active errands yet.</Text></Card>}</View>;
 }
 
 function HelpHome({ isOnline, onOnlineChange, errands, isLoading, isError }: { isOnline: boolean; onOnlineChange: (value: boolean) => void; errands: Awaited<ReturnType<typeof mockApi.getHomeData>>['nearbyErrands']; isLoading: boolean; isError: boolean }) {
@@ -55,8 +56,7 @@ const styles = StyleSheet.create({
   heroOrbTwo: { position: 'absolute', width: 90, height: 90, borderRadius: 45, bottom: -32, right: 28, backgroundColor: 'rgba(255,176,32,0.25)' },
   heroTitle: { color: colors.card, fontFamily: fonts.bold, fontSize: 24, lineHeight: 30 },
   serviceGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  serviceCard: { width: '31.5%', minHeight: 108, padding: spacing.md, borderRadius: radii.card, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, ...shadow.card },
-  compactServiceCard: { width: '48%' },
+  serviceCard: { width: '30%', minWidth: 0, minHeight: 108, padding: spacing.md, borderRadius: radii.card, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, ...shadow.card },
   serviceIcon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   serviceLabel: { color: colors.text, fontFamily: fonts.semiBold, fontSize: 10, lineHeight: 14, textAlign: 'center' },
   activeCard: { padding: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
