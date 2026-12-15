@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowRight, ChevronRight, MapPin } from 'lucide-react-native';
 import type { Errand } from '@/lib/api/types';
-import { colors, fonts, radii, spacing } from '@/theme/tokens';
+import { colors, fonts, spacing } from '@/theme/tokens';
 import { Card, StatusPill } from './ui';
 
 const categoryColor: Record<Errand['category'], string> = {
